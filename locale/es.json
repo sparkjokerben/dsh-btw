@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "BTW",
+    "description": "Escribe /btw en una sesión de DSH para hacer una pregunta lateral en una burbuja independiente. Lee la conversación completa, incluida la ronda en curso, y los últimos 20 intercambios laterales; las herramientas están desactivadas por defecto (lista blanca configurable) y se permite enviar comentarios explícitos a la conversación principal.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "BTW",
+    "description": "Mit /btw in einer DSH-Sitzung eine Seitenfrage in einer eigenen Blase stellen. Sie liest die vollständige Unterhaltung einschließlich der laufenden Runde und die letzten 20 Seitenfragen; Tools sind standardmäßig aus (konfigurierbare Whitelist), explizites Feedback an die Hauptunterhaltung ist erlaubt.",
+    "detail": "docs/DETAIL.md"
+  }
+}

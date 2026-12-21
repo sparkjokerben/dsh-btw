@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "BTW",
+    "description": "Digite /btw em uma sessão do DSH para fazer uma pergunta paralela em um balão independente. Ela lê a conversa completa, incluindo o turno em andamento, e as últimas 20 trocas paralelas; as ferramentas ficam desativadas por padrão (lista de permissões configurável) e o feedback explícito para a conversa principal é permitido.",
+    "detail": "docs/DETAIL.md"
+  }
+}

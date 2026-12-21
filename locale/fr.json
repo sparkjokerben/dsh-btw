@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "BTW",
+    "description": "Tapez /btw dans une session DSH pour poser une question annexe dans une bulle indépendante. Elle lit toute la conversation, y compris le tour en cours, et les 20 derniers échanges annexes ; les outils sont désactivés par défaut (liste blanche configurable) et un retour explicite vers la conversation principale est autorisé.",
+    "detail": "docs/DETAIL.md"
+  }
+}

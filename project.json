@@ -1,0 +1,53 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "dsh-btw",
+  "projectType": "library",
+  "tags": [
+    "type:ts",
+    "scope:plugin"
+  ],
+  "targets": {
+    "build": {
+      "command": "pnpm --filter @gooftoken/dsh-btw run build",
+      "outputs": [
+        "{projectRoot}/lib"
+      ],
+      "inputs": [
+        "production",
+        "tsShared"
+      ]
+    },
+    "typecheck": {
+      "command": "pnpm --filter @gooftoken/dsh-btw run typecheck",
+      "cache": true,
+      "inputs": [
+        "default",
+        "tsShared"
+      ]
+    },
+    "test": {
+      "command": "pnpm --filter @gooftoken/dsh-btw run test",
+      "cache": true
+    },
+    "test-dist": {
+      "command": "node packages/dsh-btw/scripts/smoke-entry.mjs",
+      "dependsOn": [
+        "build"
+      ],
+      "cache": false
+    },
+    "verify": {
+      "dependsOn": [
+        "typecheck",
+        "test",
+        "build",
+        "test-dist"
+      ]
+    }
+  },
+  "release": {
+    "version": {
+      "versionActions": "./tools/release/version-actions.cjs"
+    }
+  }
+}

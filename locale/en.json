@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "BTW",
+    "description": "Type /btw in a DSH session to ask a side question in an independent bubble. It reads the full conversation including the running turn and the latest 20 side exchanges; tools are off by default (configurable whitelist), and explicit feedback to the main conversation is allowed.",
+    "detail": "docs/DETAIL.md"
+  }
+}
