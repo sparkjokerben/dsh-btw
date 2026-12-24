@@ -1,3 +1,13 @@
+## 0.1.5 (2026-12-24)
+
+### 🩹 Fixes
+
+- **dsh:** 放宽 schemastery 依赖以兼容 DSH 0.4 ([eb7628ea49](https://github.com/sparkjokerben/gooftoken/commit/eb7628ea49))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.4 (2026-12-24)
 
 ### 🚀 Features

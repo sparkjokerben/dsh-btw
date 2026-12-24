@@ -1,6 +1,6 @@
 {
   "name": "@gooftoken/dsh-btw",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "DSH 只读旁问插件，支持完整会话上下文、旁问历史与用户明确要求的反馈；上游 MichengAI/dsh-btw v1.4.10 的自有衍生版本（保留 Apache-2.0 与上游版权）· Read-only side-ask plugin with full session context, side-question history, and explicit feedback; our own derivative of upstream MichengAI/dsh-btw v1.4.10 (Apache-2.0, upstream copyright retained)",
   "repository": {
     "type": "git",
@@ -86,7 +86,7 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "@deepseek-ai/schemastery": ">=3.18.1 <4.0.0"
+    "@deepseek-ai/schemastery": ">=3.18.1 <4.0.0 || ~3.20.2-alpha.3"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.0.2 <5.0.0",
