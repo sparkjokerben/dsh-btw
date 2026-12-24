@@ -1,3 +1,17 @@
+## 0.1.4 (2026-12-24)
+
+### 🚀 Features
+
+- **dsh:** 适配 DSH 0.4.0-alpha.1 并解除兼容上界 ([be37738f8d](https://github.com/sparkjokerben/gooftoken/commit/be37738f8d))
+
+### 🩹 Fixes
+
+- **dsh-btw:** 适配 DSH 0.4 的 fork 建子接口 ([ac73005380](https://github.com/sparkjokerben/gooftoken/commit/ac73005380))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.3 (2026-12-24)
 
 This was a version bump only for dsh-btw to align it with other projects, there were no code changes.

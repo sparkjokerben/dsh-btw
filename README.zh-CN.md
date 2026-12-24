@@ -1,6 +1,6 @@
 # DSH BTW（自有衍生版）
 
-> `@gooftoken/dsh-btw`，衍生自 [MichengAI/dsh-btw](https://github.com/MichengAI/dsh-btw) v1.4.10，按 Apache-2.0 发布；上游版权归 MichengAI。仅支持 DeepSeek Harness `>=0.3.0-rc.2 <0.4.0-0`。
+> `@gooftoken/dsh-btw`，衍生自 [MichengAI/dsh-btw](https://github.com/MichengAI/dsh-btw) v1.4.10，按 Apache-2.0 发布；上游版权归 MichengAI。支持 DeepSeek Harness `>=0.3.0-rc.2`。
 
 在 DSH 会话中输入 `/btw 问题`，即可发起一次独立旁问。旁问不写入主会话，也不打断正在执行的主任务。
 

@@ -1,6 +1,6 @@
 # DSH BTW (derived build)
 
-> `@gooftoken/dsh-btw`, derived from [MichengAI/dsh-btw](https://github.com/MichengAI/dsh-btw) v1.4.10 under Apache-2.0; upstream copyright remains with MichengAI. Supports DeepSeek Harness `>=0.3.0-rc.2 <0.4.0-0` only.
+> `@gooftoken/dsh-btw`, derived from [MichengAI/dsh-btw](https://github.com/MichengAI/dsh-btw) v1.4.10 under Apache-2.0; upstream copyright remains with MichengAI. Supports DeepSeek Harness `>=0.3.0-rc.2`.
 
 Type `/btw <question>` in a DSH session to ask a side question without interrupting the running task. Answers stay in their own bubble and are not written back to the main conversation.
 

@@ -2,6 +2,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-commands'
 import { SessionId } from '@deepseek-ai/dsh-session'
+import type {} from '@deepseek-ai/dsh-session-data'
 import type {} from '@deepseek-ai/dsh-tools'
 import { CLOSE_COMMAND, HISTORY_COMMAND, HISTORY_ROUTE_PATH, JOB_ROUTE_PATH, MAX_QUESTION_LENGTH, parseCloseRequest, parseRequest, questionWithReference, QUERY_COMMAND, RUN_COMMAND } from './shared'
 import { SIDE_MAX_OUTPUT_TOKENS } from './limits'
@@ -13,7 +14,7 @@ import { translate } from './locales'
 import { hideInternalCommands } from './server/command-visibility'
 
 export const name = 'gooftoken-btw'
-export const inject = ['commands', 'agents', 'tools']
+export const inject = ['commands', 'agents', 'tools', 'sessionData']
 export { Config } from './server/settings'
 
 /** 宿主命令只负责接入与身份绑定，不创建 HTTP 或持久侧聊接口。 */

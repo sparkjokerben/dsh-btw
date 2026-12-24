@@ -1,5 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis'
-import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
+import type { Agent, AgentHandle, AgentOptions } from '@deepseek-ai/dsh-agent'
 import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
 import {
   buildForkSeed,
@@ -8,6 +8,7 @@ import {
   SessionSeq,
   type SessionEvent,
 } from '@deepseek-ai/dsh-session'
+import type { SessionData } from '@deepseek-ai/dsh-session-data'
 import {
   appendDelegatedPolicyOverrides,
   applyChildComposition,
@@ -51,6 +52,62 @@ function abortReason(signal: AbortSignal): Error {
 
 function turnEndReason(event: SessionEvent): string {
   return event.type === 'turn/end' ? event.data.reason.kind : 'error'
+}
+
+type ChildSetup = (childCtx: Context, child: Agent) => void | Promise<void>
+
+interface DataStartOptions {
+  mode: 'create'
+  agentOptions: AgentOptions
+  signal: AbortSignal
+  setup: ChildSetup
+}
+
+type StartFromData = (
+  this: unknown,
+  data: SessionData,
+  options: DataStartOptions,
+) => Promise<AgentHandle>
+
+/**
+ * DSH 0.4 起 `agents.create()` 只接受空会话，fork 历史必须走
+ * `sessionData.create()` + `agents.createFromData()`；0.3 同样支持这条路径。
+ * 旧版 `createFromData` 要求 `mode`，0.4 不接受 `restore` 以外的取值，传
+ * `create` 两者皆可。
+ */
+async function startFromData(
+  ctx: Context,
+  data: SessionData,
+  options: Omit<DataStartOptions, 'mode'>,
+): Promise<AgentHandle> {
+  const createFromData = ctx.agents.createFromData as unknown as StartFromData
+  return createFromData.call(ctx.agents, data, { mode: 'create', ...options })
+}
+
+/**
+ * DSH 0.4 的 `appendDelegatedPolicyOverrides` 多了一个 `childCtx` 参数；
+ * 按函数形参个数选择调用形态，让同一份构建同时服务 0.3 与 0.4 宿主。
+ */
+function appendDelegatedPolicies(
+  childCtx: Context,
+  child: Agent,
+  overrides: ReturnType<typeof captureDelegatedPolicyOverrides>,
+): void {
+  const fn = appendDelegatedPolicyOverrides as unknown as { length: number }
+  if (fn.length >= 3) {
+    const append = appendDelegatedPolicyOverrides as unknown as (
+      ctx: Context,
+      session: Agent['session'],
+      overrides: ReturnType<typeof captureDelegatedPolicyOverrides>,
+    ) => void
+    append(childCtx, child.session, overrides)
+  } else {
+    const append = appendDelegatedPolicyOverrides as unknown as (
+      session: Agent['session'],
+      overrides: ReturnType<typeof captureDelegatedPolicyOverrides>,
+    ) => void
+    append(child.session, overrides)
+  }
 }
 
 async function collectResult(child: Agent, stopReason: string): Promise<ChildResult> {
@@ -154,35 +211,40 @@ export async function startFullContextChild(input: FullContextChildInput): Promi
 
   let handle: AgentHandle
   try {
-    handle = await ctx.agents.create({
-      sessionId: input.childId,
-      meta: {
-        ...childSessionMeta(parent, childDepth),
-        ...(seed === undefined ? {} : { isSeeded: true }),
-      },
-      ...(seed === undefined || inheritedEventCount === undefined
-        ? {}
-        : {
+    const setup: ChildSetup = async (childCtx, child) => {
+      await applyChildComposition(childCtx, parent, {})
+      input.guard.own?.(child)
+      childCtx.tools.guard(input.guard)
+      feedbackInstalled = installFeedbackTool(childCtx, child, parent) !== undefined
+      appendDelegatedPolicies(childCtx, child, delegatedPolicies)
+      if (cwd !== undefined) {
+        const workingDirectory = childCtx.get('workingDirectory') as {
+          set(agent: Agent, path: string, signal?: AbortSignal): Promise<string>
+        } | undefined
+        if (workingDirectory !== undefined) await workingDirectory.set(child, cwd, signal)
+      }
+    }
+    if (seed === undefined || inheritedEventCount === undefined) {
+      handle = await ctx.agents.create({
+        sessionId: input.childId,
+        meta: childSessionMeta(parent, childDepth),
+        agentOptions,
+        signal,
+        setup,
+      })
+    } else {
+      const data = await ctx.sessionData.create(
+        input.childId,
+        { ...childSessionMeta(parent, childDepth), isSeeded: true },
+        {
           seed,
           inheritedEventCount,
           parentSource: { sessionId: parent.id, endSeq: inheritedEventCount },
-        }),
-      agentOptions,
-      signal,
-      setup: async (childCtx, child) => {
-        await applyChildComposition(childCtx, parent, {})
-        input.guard.own?.(child)
-        childCtx.tools.guard(input.guard)
-        feedbackInstalled = installFeedbackTool(childCtx, child, parent) !== undefined
-        appendDelegatedPolicyOverrides(child.session, delegatedPolicies)
-        if (cwd !== undefined) {
-          const workingDirectory = childCtx.get('workingDirectory') as {
-            set(agent: Agent, path: string, signal?: AbortSignal): Promise<string>
-          } | undefined
-          if (workingDirectory !== undefined) await workingDirectory.set(child, cwd, signal)
-        }
-      },
-    })
+          signal,
+        },
+      )
+      handle = await startFromData(ctx, data, { agentOptions, signal, setup })
+    }
   } catch (error) {
     releaseGuard?.()
     throw error
