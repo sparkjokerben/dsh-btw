@@ -13,7 +13,7 @@ import ToolRuntime from '@deepseek-ai/dsh-tools'
 import { describe, expect, it } from 'vitest'
 import * as sourcePlugin from '../src/index'
 import { RUN_COMMAND } from '../src/shared'
-import { setupHostSession, setupHostTools } from './host-tools-fixture'
+import { createHostAgent, setupHostSession, setupHostTools } from './host-tools-fixture'
 
 class MemoryWorkingDirectory extends Service {
   constructor(ctx: Context) { super(ctx, 'workingDirectory') }
@@ -88,7 +88,7 @@ describe('继承父会话包含工具调用时的旁问隔离与反污染约束'
       ctx.llm.registerAdapter(['test'], new MockLlmAdapter())
 
       // 启动主会话
-      const parent = await ctx.agentLoop.create(SessionId('parent-issue-10'), { provider: 'test', model: 'test' }, { cwd: process.cwd() })
+      const parent = await createHostAgent(ctx, SessionId('parent-issue-10'), { provider: 'test', model: 'test' }, { cwd: process.cwd() })
       parent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: '请帮我读 config.json' }] }))
       await parent.whenIdle()
 
@@ -135,7 +135,8 @@ describe('继承父会话包含工具调用时的旁问隔离与反污染约束'
       const targetUserMsg = userMessages.find(m => JSON.stringify(m.content).includes('刚刚的 debug 是什么意思？'))
       const targetUserText = JSON.stringify(targetUserMsg?.content)
       expect(targetUserText).toContain('严禁尝试发起其它工具调用或输出 <tool_call> 等调用标记')
-      expect(targetUserText).toContain('本次旁问中任何工具调用都会被拒绝')
+      // 唯一的例外是发回父会话的 send_message，其余工具一律拒绝。
+      expect(targetUserText).toContain('除 send_message 之外任何工具调用都会被拒绝')
 
       console.log('【验证 1 成功】子代理在继承工具历史的同时，最新 Prompt 已注入最高权重的禁止工具约束！')
 
@@ -219,7 +220,7 @@ describe('继承父会话包含工具调用时的旁问隔离与反污染约束'
 
       ctx.llm.registerAdapter(['test'], new PollutedModelAdapter())
 
-      const parent = await ctx.agentLoop.create(SessionId('parent-issue-10-2'), { provider: 'test', model: 'test' }, { cwd: process.cwd() })
+      const parent = await createHostAgent(ctx, SessionId('parent-issue-10-2'), { provider: 'test', model: 'test' }, { cwd: process.cwd() })
       parent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: '主任务读 a.txt' }] }))
       await parent.whenIdle()
 
@@ -296,7 +297,7 @@ describe('继承父会话包含工具调用时的旁问隔离与反污染约束'
 
       ctx.llm.registerAdapter(['test'], new RawToolCallModelAdapter())
 
-      const parent = await ctx.agentLoop.create(SessionId('parent-issue-10-3'), { provider: 'test', model: 'test' }, { cwd: process.cwd() })
+      const parent = await createHostAgent(ctx, SessionId('parent-issue-10-3'), { provider: 'test', model: 'test' }, { cwd: process.cwd() })
       parent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: '主任务读 a.txt' }] }))
       await parent.whenIdle()
 

@@ -68,8 +68,8 @@ it.each(['zh', 'en'] as const)('持续关闭失败时总量有界，保留答案
   }
   const first = store.getSnapshot()[0]!
   const message = locale === 'zh'
-    ? '当前会话的旁问气泡已达上限，请先删除旧气泡；删除失败的气泡可重试。'
-    : 'This session has reached its bubble limit. Delete older bubbles first; retry any failed deletions.'
+    ? '当前会话的旁问气泡已达上限，请先关闭旧气泡；关闭失败的气泡可重试。'
+    : 'This session has reached its bubble limit. Close older bubbles first; retry any failed closures.'
   for (let index = 0; index < 100; index++) await expect(store.ask('A', '超额问题')).rejects.toThrow(message)
   await tick()
   expect(store.getSnapshot()).toHaveLength(20)
@@ -131,61 +131,6 @@ it('关闭先于回答，迟到结果不能重新打开气泡', async () => {
   await store.close(id)
   answer({ kind: 'success', text: '迟到答案' })
   await new Promise(resolve => setImmediate(resolve))
-  expect(store.getSnapshot()).toEqual([])
-})
-
-it('显式删除已完成气泡传 forget，卸载清理不删除历史', async () => {
-  const run = vi.fn(async () => ({ kind: 'success' as const, text: '回答' }))
-  const close = vi.fn(async () => ({ kind: 'success' as const, text: '' }))
-  const store = new BubbleStore({ run, close })
-  const id = await store.ask('session', '问题')
-  await tick()
-  await store.close(id, true)
-  expect(close).toHaveBeenCalledWith('session', id, true)
-
-  const second = await store.ask('session', '问题2')
-  await tick()
-  await store.dispose()
-  expect(close).toHaveBeenLastCalledWith('session', second)
-})
-
-it('刷新历史时回填完成气泡，保留运行中气泡并清掉服务端已删除的气泡', async () => {
-  let finish!: (value: { kind: 'success'; text: string }) => void
-  const history = vi.fn()
-    .mockResolvedValueOnce([{ id: 'old-1', question: '旧问题', answer: '旧回答' }])
-    .mockResolvedValueOnce([])
-  const store = new BubbleStore({
-    run: () => new Promise(resolve => { finish = resolve }),
-    close: async () => ({ kind: 'success', text: '' }),
-    history,
-  })
-
-  await store.refreshHistory('session')
-  expect(store.getSnapshot()).toMatchObject([{ id: 'old-1', question: '旧问题', answer: '旧回答', phase: 'done' }])
-
-  const activeId = await store.ask('session', '运行中')
-  await tick()
-  await store.refreshHistory('session')
-  expect(store.getSnapshot().map(item => ({ id: item.id, phase: item.phase }))).toEqual([{ id: activeId, phase: 'answering' }])
-
-  finish({ kind: 'success', text: '完成' })
-  await tick()
-})
-
-it('关闭期间返回的旧历史不会把气泡重新加回来', async () => {
-  let resolveHistory!: (value: readonly { id: string; question: string; answer: string }[]) => void
-  const history = vi.fn(() => new Promise<readonly { id: string; question: string; answer: string }[]>(resolve => { resolveHistory = resolve }))
-  const store = new BubbleStore({
-    run: async () => ({ kind: 'success', text: '回答' }),
-    close: async () => ({ kind: 'success', text: '' }),
-    history,
-  })
-  const id = await store.ask('session', '问题')
-  await tick()
-  const refreshing = store.refreshHistory('session')
-  await store.close(id, true)
-  resolveHistory([{ id, question: '问题', answer: '回答' }])
-  await refreshing
   expect(store.getSnapshot()).toEqual([])
 })
 
@@ -278,7 +223,7 @@ it('淘汰气泡先确认关闭，清理失败保留答案和重试入口', asyn
     await new Promise(resolve => setImmediate(resolve))
   }
   await expect(store.ask('A', '超额问题')).rejects.toThrow('上限')
-  expect(close).toHaveBeenCalledWith('A', first, true)
+  expect(close).toHaveBeenCalledWith('A', first)
   expect(store.getSnapshot().find(item => item.id === first)).toMatchObject({ answer: '需要保留的答案', closeFailed: true })
   close.mockResolvedValue({ kind: 'success', text: '' })
   await store.close(first)

@@ -55,7 +55,7 @@ const typeInto = (area: HTMLTextAreaElement, value: string): void => {
 }
 
 it('行级配置 key 与参考插件同形：包名 + patch 行 id', () => {
-  expect(ROW_CONFIG_KEY).toBe('@gooftoken/dsh-btw#dsh-btw')
+  expect(ROW_CONFIG_KEY).toBe('@gooftoken/dsh-btw#gooftoken-btw')
 })
 
 it('只在宿主确认服务的命名空间里挑，猜不到就返回 undefined', () => {
@@ -64,9 +64,9 @@ it('只在宿主确认服务的命名空间里挑，猜不到就返回 undefined
   // 生产形状：真实 SettingsForms.describe() 报的就是包名本身（实测 2026-10-28）。
   // 这条是「卡片读不到配置」最容易回归的那一个，单列出来。
   expect(pickNamespace(fakeForms({ namespaces: ['@gooftoken/dsh-btw'] }).forms)).toBe('@gooftoken/dsh-btw')
-  expect(pickNamespace(fakeForms({ namespaces: ['other', 'dsh-btw'] }).forms)).toBe('dsh-btw')
-  expect(pickNamespace(fakeForms({ namespaces: ['include:dsh-btw'] }).forms)).toBe('include:dsh-btw')
-  expect(pickNamespace(fakeForms({ namespaces: ['x/dsh-btw'] }).forms)).toBe('x/dsh-btw')
+  expect(pickNamespace(fakeForms({ namespaces: ['other', 'gooftoken-btw'] }).forms)).toBe('gooftoken-btw')
+  expect(pickNamespace(fakeForms({ namespaces: ['include:gooftoken-btw'] }).forms)).toBe('include:gooftoken-btw')
+  expect(pickNamespace(fakeForms({ namespaces: ['x/gooftoken-btw'] }).forms)).toBe('x/gooftoken-btw')
 })
 
 it('空镜像不会让 scope 假装可写；镜像回答后才绑上控制器', async () => {
@@ -75,7 +75,7 @@ it('空镜像不会让 scope 假装可写；镜像回答后才绑上控制器', 
   expect(scope.bound()).toBe(false)
   expect(scope.getSnapshot()).toEqual({ status: 'unavailable', writable: false })
   // 宿主镜像稍后给出命名空间：subscribe 通知后自动重绑，卡片不用重新注册。
-  namespaces.push('dsh-btw')
+  namespaces.push('gooftoken-btw')
   emit()
   expect(scope.bound()).toBe(true)
   expect(scope.getSnapshot()).toMatchObject({ status: 'ready', writable: true })

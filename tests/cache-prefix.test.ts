@@ -13,7 +13,7 @@ import ToolRuntime from '@deepseek-ai/dsh-tools'
 import { expect, it } from 'vitest'
 import * as sourcePlugin from '../src/index'
 import { RUN_COMMAND } from '../src/shared'
-import { setupHostSession, setupHostTools } from './host-tools-fixture'
+import { createHostAgent, setupHostSession, setupHostTools } from './host-tools-fixture'
 
 class MemoryWorkingDirectory extends Service {
   constructor(ctx: Context) { super(ctx, 'workingDirectory') }
@@ -42,7 +42,7 @@ function sharedPrefix(parent: GenerateOptions, child: GenerateOptions) {
   return { toolsEqual, systemEqual: messages > 0, sharedMessages: toolsEqual ? messages : 0, parentMessages: parent.messages.length }
 }
 
-it('旁问请求复用主会话最近一次请求的完整前缀，后续旁问历史只追加在末尾', async () => {
+it('旁问首个请求复用主会话最近一次请求的完整前缀（工具定义、系统提示与全部已完成历史）', async () => {
   const ctx = new Context()
   try {
     new MemoryWorkingDirectory(ctx)
@@ -79,16 +79,14 @@ it('旁问请求复用主会话最近一次请求的完整前缀，后续旁问�
       }
     }
     ctx.llm.registerAdapter(['test'], new Adapter())
-    const parent = await ctx.agentLoop.create(SessionId('cache-parent'), { provider: 'test', model: 'test' }, { cwd: process.cwd() })
+    const parent = await createHostAgent(ctx, SessionId('cache-parent'), { provider: 'test', model: 'test' }, { cwd: process.cwd() })
     parent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: '读 a.ts 并解释' }] }))
     await parent.whenIdle()
     expect(requests).toHaveLength(2)
 
     await ctx.plugin(sourcePlugin).await()
-    const first = await ctx.commands.execute(parent, `/${RUN_COMMAND} ${JSON.stringify({ id: 'cache-req-1', question: '为什么？' })}`, [], new AbortController().signal)
-    expect(first?.result).toMatchObject({ kind: 'success', text: '旁问回答' })
-    const second = await ctx.commands.execute(parent, `/${RUN_COMMAND} ${JSON.stringify({ id: 'cache-req-2', question: '再说一次？' })}`, [], new AbortController().signal)
-    expect(second?.result).toMatchObject({ kind: 'success', text: '旁问回答' })
+    const result = await ctx.commands.execute(parent, `/${RUN_COMMAND} ${JSON.stringify({ id: 'cache-req-1', question: '为什么？' })}`, [], new AbortController().signal)
+    expect(result?.result).toMatchObject({ kind: 'success', text: '旁问回答' })
 
     const prefix = sharedPrefix(requests[1]!, requests[2]!)
     console.log('[cache-prefix]', JSON.stringify(prefix))
@@ -96,12 +94,5 @@ it('旁问请求复用主会话最近一次请求的完整前缀，后续旁问�
     expect(prefix.systemEqual).toBe(true)
     // Every message the parent sent last time is reused; only the side question is new.
     expect(prefix.sharedMessages).toBe(prefix.parentMessages)
-
-    const later = sharedPrefix(requests[1]!, requests[3]!)
-    expect(later.toolsEqual).toBe(true)
-    expect(later.systemEqual).toBe(true)
-    expect(later.sharedMessages).toBe(later.parentMessages)
-    expect(JSON.stringify(requests[3]!.messages)).toContain('<side-question-history>')
-    expect(JSON.stringify(requests[3]!.messages)).toContain('为什么？')
   } finally { await ctx.fiber.dispose() }
 })

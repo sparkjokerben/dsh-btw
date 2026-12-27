@@ -97,7 +97,7 @@ it('configForms 到位时把设置卡片同时注册到包级与行级两个配�
     const card = registered.find(entry => entry.name === 'plugins.row.config')
     expect(card).toBeDefined()
     expect(card?.key).toBe(ROW_CONFIG_KEY)
-    expect(card?.key).toBe(`${BUNDLE_NAME}#dsh-btw`)
+    expect(card?.key).toBe(`${BUNDLE_NAME}#gooftoken-btw`)
     // 参考插件用 priority 30；同一槽里多个卡片按它排序，保持一致才不会打乱插件页的既有顺序。
     expect(card?.priority).toBe(30)
     expect(typeof card?.component).toBe('function')

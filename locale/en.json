@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "BTW",
-    "description": "Type /btw in a DSH session to ask a side question in an independent bubble. It reads the full conversation including the running turn and the latest 20 side exchanges; tools are off by default (configurable whitelist), and explicit feedback to the main conversation is allowed.",
+    "description": "Type /btw in a DSH session for an independent read-only side question with full context and the latest 20 short-term exchanges. Completed bubbles are restored after refresh and stay in sync across tabs, including deletions. Replies need preview confirmation before returning to the main conversation; tools are disabled by default with a configurable allowlist.",
     "detail": "docs/DETAIL.md"
   }
 }

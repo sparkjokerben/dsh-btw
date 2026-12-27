@@ -32,7 +32,7 @@ export interface BtwSettingsScope {
 }
 
 /** 旁问插件在 Loader 里的 patch 行 id（`cordis.patch.yml` 的 `id:`）。 */
-const ROW_ID = 'dsh-btw'
+const ROW_ID = 'gooftoken-btw'
 /** 插件包名；行级配置 key 的前半段。 */
 export const BUNDLE_NAME = '@gooftoken/dsh-btw'
 /** `plugins.row.config` 的 key：`<包名>#<patch 行 id>`。 */
@@ -68,7 +68,7 @@ export function pickNamespace(forms: HostConfigForms | undefined): string | unde
   return names.find(ns => ns === ROW_ID)
     ?? names.find(ns => ns === `include:${ROW_ID}`)
     ?? names.find(ns => ns === BUNDLE_NAME)
-    ?? names.find(ns => /(?:^|[#:/-])dsh-btw$/.test(ns))
+    ?? names.find(ns => /(?:^|[#:/-])gooftoken-btw$/.test(ns))
     ?? undefined
 }
 

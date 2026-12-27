@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "BTW",
-    "description": "Mit /btw in einer DSH-Sitzung eine Seitenfrage in einer eigenen Blase stellen. Sie liest die vollständige Unterhaltung einschließlich der laufenden Runde und die letzten 20 Seitenfragen; Tools sind standardmäßig aus (konfigurierbare Whitelist), explizites Feedback an die Hauptunterhaltung ist erlaubt.",
+    "description": "Gib in einer DSH-Sitzung /btw ein, um eine eigenständige schreibgeschützte Nebenfrage mit vollständigem Kontext und den letzten 20 kurzfristigen Austauschen zu stellen. Abgeschlossene Blasen werden nach dem Neuladen wiederhergestellt und tabübergreifend samt Löschungen synchronisiert. Für das Zurücksenden an die Hauptkonversation ist eine Vorschau-Bestätigung nötig; Tools sind standardmäßig deaktiviert und über eine Allowlist konfigurierbar.",
     "detail": "docs/DETAIL.md"
   }
 }

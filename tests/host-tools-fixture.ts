@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import type { Agent } from '@deepseek-ai/dsh-agent'
 
 type LegacyTools = {
   setExecutor?: (executor: unknown) => void
@@ -40,6 +41,24 @@ export async function setupHostTools(
     return
   }
   throw new Error('setupHostTools: unsupported ToolRuntime API (expected setRoot or setExecutor)')
+}
+
+/**
+ * 创建测试主代理。
+ * - `0.4.0-rc.1` 起 `ctx.agentLoop.create` 被移除，统一改走 `ctx.agents.create`。
+ * - 更早宿主没有 `ctx.agents.create` 时回退到 `ctx.agentLoop.create`。
+ */
+export async function createHostAgent(
+  ctx: { agents?: any; agentLoop?: any },
+  sessionId: unknown,
+  agentOptions: unknown,
+  meta: { cwd?: string } = {},
+): Promise<Agent> {
+  if (typeof ctx.agents?.create === 'function') {
+    const handle = await ctx.agents.create({ sessionId, agentOptions, meta: meta.cwd === undefined ? undefined : { cwd: meta.cwd } })
+    return handle.agent
+  }
+  return ctx.agentLoop.create(sessionId, agentOptions, meta)
 }
 
 /**

@@ -25,7 +25,7 @@ const entry = join(packageDir, 'lib', 'index.js')
 try {
   const plugin = await import(pathToFileURL(entry).href)
   check(plugin.name === 'gooftoken-btw', `unexpected plugin name: ${String(plugin.name)}`)
-  check(Array.isArray(plugin.inject) && ['commands', 'agents', 'tools'].every(item => plugin.inject.includes(item)), 'inject must include commands, agents and tools')
+  check(Array.isArray(plugin.inject) && ['commands', 'subagents', 'tools'].every(item => plugin.inject.includes(item)), 'inject must include commands, subagents and tools')
   check(typeof plugin.apply === 'function', 'apply must be exported')
   check(plugin.Config !== undefined, 'Config must be exported')
 } catch (error) {
@@ -33,6 +33,10 @@ try {
 }
 
 const source = await readText('lib/index.js')
+const staticImports = source.match(/^\s*import\s+[^;]*from\s+['"][^'"]+['"]/gm) ?? []
+for (const name of ['@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-subagent', '@deepseek-ai/dsh-agent']) {
+  check(!staticImports.some(line => line.includes(name)), `lib/index.js must not statically import ${name}`)
+}
 const declared = new Set([...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.peerDependencies ?? {})])
 const imported = new Set([...source.matchAll(/\bfrom\s+["'](@deepseek-ai\/[^"']+)["']/g)].map(match => match[1].split('/').slice(0, 2).join('/')))
 const undeclared = [...imported].filter(name => !declared.has(name))
